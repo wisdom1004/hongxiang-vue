@@ -1,0 +1,50 @@
+name: CI/CD · Build & Deploy
+
+# 触发条件：push 到 main/master，或在 Actions 页面手动触发
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+# 同一时间只跑一条发布流水线，新的 push 会取消旧任务
+concurrency:
+  group: production-deploy
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 2. 安装 Node 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 3. 安装依赖
+        run: npm ci
+
+      - name: 4. 生产构建
+        run: npm run build
+
+      - name: 5. 配置 SSH 免密登录
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.SERVER_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: 6. 增量同步 dist 到服务器
+        run: |
+          rsync -az --delete -e "ssh -o StrictHostKeyChecking=yes" \
+            dist/ "${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}:/var/www/hongxiang/"
+
+      - name: 7. 健康检查
+        run: |
+          code=$(ssh "${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}" \
+            "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/")
+          echo "nginx 返回状态码: $code"
+          [ "$code" = "200" ]
