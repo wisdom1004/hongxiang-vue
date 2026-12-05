@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import * as db from './db'
 import { helpPlan, recommend } from './ai'
+import { answer } from './chat'
 
 const ok = data => HttpResponse.json(data)
 const fail = (message, status) => HttpResponse.json({ error: message }, { status })
@@ -131,5 +132,13 @@ export const handlers = [
     const regions = db.getRegions()
     const urgent = db.getProducts({ help: 'urgent', limit: 50 })
     return ok(helpPlan(regions, urgent, queryOf(request)))
+  }),
+  http.post('/api/ai/chat', async ({ request }) => {
+    const body = await bodyOf(request)
+    const message = String(body.message || '').trim()
+    if (!message) return fail('请输入问题', 400)
+    const products = db.getProducts({ limit: 200 })
+    const regions = db.getRegions()
+    return ok(answer(message, { products, regions }))
   })
 ]

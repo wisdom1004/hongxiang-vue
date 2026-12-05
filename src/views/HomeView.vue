@@ -16,6 +16,7 @@
   />
   <DemandSection :regions="map.regions" />
   <FeaturedProducts />
+  <AiChatSection />
   <BusinessModes />
 
   <section class="hf-section--tight">
@@ -48,6 +49,7 @@ import MapSection from '@/components/map/MapSection.vue'
 import PlanSection from '@/components/plan/PlanSection.vue'
 import DemandSection from '@/components/demand/DemandSection.vue'
 import FeaturedProducts from '@/components/home/FeaturedProducts.vue'
+import AiChatSection from '@/components/home/AiChatSection.vue'
 import BusinessModes from '@/components/home/BusinessModes.vue'
 import { useMapStore } from '@/stores/map'
 import { useUiStore } from '@/stores/ui'

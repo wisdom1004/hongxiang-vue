@@ -43,3 +43,4 @@ export const createDemandSafe = body => postSafe('/api/demands', body)
 
 export const aiRecommend = params => http.get('/api/ai/recommend', { params: clean(params) })
 export const aiHelpPlan = params => http.get('/api/ai/help-plan', { params: clean(params) })
+export const aiChat = body => http.post('/api/ai/chat', body)
