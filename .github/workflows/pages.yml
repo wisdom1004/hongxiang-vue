@@ -1,0 +1,64 @@
+name: Deploy to GitHub Pages
+
+# push 到 main 或手动触发时，构建并发布到 GitHub Pages
+# 公开地址：https://wisdom1004.github.io/hongxiang-vue/
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 部署到 Pages 所需的权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      # Pages 部署在仓库名子路径下，publicPath 必须设为 /hongxiang-vue/
+      # 路由与 MSW 均基于 BASE_URL，会随 publicPath 自动适配
+      - name: 构建（子路径 = 仓库名）
+        run: npm run build
+        env:
+          VUE_APP_PUBLIC_PATH: /hongxiang-vue/
+
+      # GitHub Pages 不支持服务端重写，用 404.html 实现 history 路由回退
+      - name: SPA history 路由回退
+        run: cp dist/index.html dist/404.html
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v4
+
+      - name: 上传 Pages 产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
