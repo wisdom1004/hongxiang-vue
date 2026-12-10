@@ -1,26 +1,21 @@
 <template>
-  <section id="ai-chat" class="hf-section">
-    <div class="container">
-      <div class="hf-eyebrow">AI · 助农问答</div>
-      <h2 class="hf-title">想问什么，<span class="accent">直接问 AI</span></h2>
-      <p class="hf-sub">
-        像聊天一样问「买什么、去哪买、怎么帮」。AI 基于平台真实的产区与农产数据即时作答，
-        推荐结果可直接加购。
-      </p>
-
-      <div class="chat mt-4">
-        <div class="chat__head">
-          <div class="chat__title">
-            <span class="chat__logo"><i class="bi bi-stars"></i></span>
-            <div>
-              <strong>红乡智推 · 助农 AI 助手</strong>
-              <span class="chat__status"><i class="dot"></i>在线，随时为你解答</span>
-            </div>
+  <div class="ai-assistant">
+    <!-- 悬浮对话面板 -->
+    <transition name="ai-pop">
+      <section v-if="open" class="ai-panel" :style="panelStyle" role="dialog" aria-label="小乡 AI 助农助手">
+        <header class="ai-panel__head">
+          <img class="ai-panel__avatar" src="/images/xiaoxiang.png" alt="小乡">
+          <div class="ai-panel__title">
+            <strong>小乡<em>AI 助农助手</em></strong>
+            <span class="ai-panel__status"><i class="dot"></i>在线，随时为你解答</span>
           </div>
-          <button class="chat__reset" type="button" title="清空对话" @click="reset">
-            <i class="bi bi-arrow-counterclockwise"></i>清空
+          <button class="ai-panel__act" type="button" title="清空对话" @click="reset">
+            <i class="bi bi-arrow-counterclockwise"></i>
           </button>
-        </div>
+          <button class="ai-panel__act" type="button" title="收起" @click="closeChat">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </header>
 
         <div ref="bodyRef" class="chat__body">
           <div
@@ -91,22 +86,42 @@
 
         <div class="chat__input">
           <input
+            ref="inputRef"
             v-model="draft"
             type="text"
-            placeholder="试试：帮我配一单200元的送礼农产"
+            placeholder="问问小乡：200 元送礼怎么配？"
             @keyup.enter="send()"
           />
           <button type="button" :disabled="busy || !draft.trim()" @click="send()">
-            <i class="bi bi-send-fill"></i>发送
+            <i class="bi bi-send-fill"></i><span>发送</span>
           </button>
         </div>
-      </div>
-    </div>
-  </section>
+        <p class="ai-panel__note">内容由 AI 生成，产地与价格请以商品页为准</p>
+      </section>
+    </transition>
+
+    <!-- 悬浮头像按钮 -->
+    <button
+      v-if="!open"
+      class="ai-fab"
+      :class="{ 'is-dragging': dragging }"
+      type="button"
+      :style="fabStyle"
+      aria-label="打开小乡 AI 助农助手，可拖动移动"
+      title="拖动可移动 · 点击问小乡"
+      @pointerdown="onFabPointerDown"
+      @click="onFabClick"
+    >
+      <span class="ai-fab__pulse"></span>
+      <img src="/images/xiaoxiang.png" alt="小乡" draggable="false">
+      <span class="ai-fab__dot"></span>
+      <span class="ai-fab__hint">问小乡 · AI 助农</span>
+    </button>
+  </div>
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import ProductImage from '@/components/common/ProductImage.vue'
 import { aiChat } from '@/api'
 import { useCartStore } from '@/stores/cart'
@@ -117,15 +132,24 @@ const cart = useCartStore()
 const ui = useUiStore()
 
 const WELCOME = {
-  text: '你好，我是红乡智推的助农 AI 助手。可以帮你按预算和场景选品、介绍产区、讲解认养/预售/溯源，直接点下方问题或输入你想问的。',
+  text: '你好，我是小乡，红乡智推的助农 AI 助手。可以帮你按预算和场景选品、介绍产区、讲解认养/预售/溯源，直接点下方问题或输入你想问的。',
   suggestions: ['帮我配一单200元的送礼农产', '洛川苹果产自哪里', '怎么参与果树认养', '农产品怎么溯源']
 }
 
+const open = ref(false)
 const messages = ref([])
 const draft = ref('')
 const loading = ref(false)
 const typing = ref(false)
 const bodyRef = ref(null)
+const inputRef = ref(null)
+
+// 悬浮头像的位置与拖动状态
+const pos = ref({ x: 0, y: 0 })
+const posReady = ref(false)
+const viewport = ref({ w: 0, h: 0 })
+const dragging = ref(false)
+let suppressClick = false
 
 const busy = computed(() => loading.value || typing.value)
 const lastAiIdx = computed(() => {
@@ -141,6 +165,123 @@ function scrollToBottom () {
     if (el) el.scrollTop = el.scrollHeight
   })
 }
+
+function openChat () {
+  open.value = true
+  nextTick(() => {
+    if (inputRef.value) inputRef.value.focus()
+    scrollToBottom()
+  })
+}
+
+function closeChat () {
+  open.value = false
+}
+
+function onKeydown (e) {
+  if (e.key === 'Escape' && open.value) closeChat()
+}
+
+/* ---------- 悬浮头像拖动 ---------- */
+function fabSize () {
+  return viewport.value.w <= 576 ? 58 : 64
+}
+
+function clampPosition (p) {
+  const size = fabSize()
+  p.x = Math.min(Math.max(8, p.x), viewport.value.w - 8 - size)
+  p.y = Math.min(Math.max(8, p.y), viewport.value.h - 8 - size)
+}
+
+function initPosition () {
+  viewport.value = { w: window.innerWidth, h: window.innerHeight }
+  const size = fabSize()
+  let saved = null
+  try { saved = JSON.parse(localStorage.getItem('xiaoxiang-pos') || 'null') } catch (e) { saved = null }
+  const x = saved && Number.isFinite(saved.x) ? saved.x : viewport.value.w - 26 - size
+  const y = saved && Number.isFinite(saved.y) ? saved.y : viewport.value.h - 26 - size
+  pos.value = { x, y }
+  clampPosition(pos.value)
+  posReady.value = true
+}
+
+function onResize () {
+  viewport.value = { w: window.innerWidth, h: window.innerHeight }
+  clampPosition(pos.value)
+}
+
+const fabStyle = computed(() => {
+  if (!posReady.value) return {}
+  return { left: pos.value.x + 'px', top: pos.value.y + 'px', right: 'auto', bottom: 'auto' }
+})
+
+// 聊天面板跟随头像位置弹出，并限制在视口内
+const panelStyle = computed(() => {
+  if (!posReady.value || viewport.value.w <= 576) return {}
+  const w = 384
+  const h = Math.min(600, viewport.value.h - 132)
+  let left = pos.value.x + fabSize() - w
+  left = Math.min(Math.max(10, left), viewport.value.w - w - 10)
+  let top = pos.value.y - h - 12
+  top = Math.min(Math.max(12, top), viewport.value.h - h - 12)
+  return { left: left + 'px', top: top + 'px', right: 'auto', bottom: 'auto' }
+})
+
+function onFabPointerDown (e) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return
+  const startX = e.clientX
+  const startY = e.clientY
+  const originX = pos.value.x
+  const originY = pos.value.y
+  let moved = false
+
+  function onMove (ev) {
+    const dx = ev.clientX - startX
+    const dy = ev.clientY - startY
+    if (!moved && Math.hypot(dx, dy) > 4) {
+      moved = true
+      dragging.value = true
+    }
+    if (moved) {
+      pos.value = { x: originX + dx, y: originY + dy }
+      clampPosition(pos.value)
+    }
+  }
+
+  function onUp () {
+    window.removeEventListener('pointermove', onMove)
+    window.removeEventListener('pointerup', onUp)
+    window.removeEventListener('pointercancel', onUp)
+    dragging.value = false
+    suppressClick = moved
+    if (moved) {
+      try { localStorage.setItem('xiaoxiang-pos', JSON.stringify(pos.value)) } catch (e) { /* 忽略存储失败 */ }
+    }
+  }
+
+  window.addEventListener('pointermove', onMove)
+  window.addEventListener('pointerup', onUp)
+  window.addEventListener('pointercancel', onUp)
+}
+
+function onFabClick () {
+  // 拖动结束时浏览器仍会触发 click，这里拦截一次，避免误开面板
+  if (suppressClick) {
+    suppressClick = false
+    return
+  }
+  openChat()
+}
+
+onMounted(() => {
+  initPosition()
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('resize', onResize)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('resize', onResize)
+})
 
 function reset () {
   messages.value = [{ role: 'ai', text: WELCOME.text, products: [], regions: [], suggestions: WELCOME.suggestions.slice() }]
@@ -215,58 +356,153 @@ function addAll (msg) {
 </script>
 
 <style scoped>
-.chat {
-  background: #fff;
-  border: 1px solid var(--gov-line, #e3e0d8);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 10px 34px rgba(107, 11, 2, 0.08);
+/* ---------- 悬浮头像按钮 ---------- */
+.ai-fab {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff, #f4ead9);
+  box-shadow: 0 14px 32px rgba(90, 30, 10, .28);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  z-index: 2000;
+  transition: transform .2s, box-shadow .2s;
 }
-.chat__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  background: linear-gradient(90deg, #fdf6ee, #fff);
-  border-bottom: 1px solid var(--gov-line, #e3e0d8);
+.ai-fab:hover { transform: translateY(-3px); box-shadow: 0 18px 38px rgba(90, 30, 10, .34); }
+.ai-fab.is-dragging,
+.ai-fab.is-dragging:hover { cursor: grabbing; transform: none; transition: none; box-shadow: 0 14px 32px rgba(90, 30, 10, .28); }
+.ai-fab.is-dragging .ai-fab__hint { opacity: 0; }
+.ai-fab img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.ai-fab__dot {
+  position: absolute; right: 2px; bottom: 4px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #2fa36b; border: 2px solid #fff;
 }
-.chat__title { display: flex; align-items: center; gap: 12px; }
-.chat__title strong { display: block; font-size: 15px; color: var(--gov-red-deep, #6b0b02); }
-.chat__logo {
-  width: 38px; height: 38px; border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--gov-red-light, #a3122a), var(--gov-red-deep, #6b0b02));
-  color: #fff; font-size: 18px;
+.ai-fab__pulse {
+  position: absolute; inset: -3px; border-radius: 50%;
+  border: 2px solid rgba(163, 18, 42, .35);
+  animation: ai-pulse 2.4s ease-out infinite;
+  pointer-events: none;
 }
-.chat__status { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #8a8177; margin-top: 2px; }
-.chat__status .dot { width: 7px; height: 7px; border-radius: 50%; background: #2fa36b; }
-.chat__reset {
-  border: 1px solid var(--gov-line, #e3e0d8); background: #fff; color: #8a8177;
-  font-size: 12px; padding: 5px 12px; border-radius: 20px; cursor: pointer;
+@keyframes ai-pulse {
+  0% { transform: scale(1); opacity: .65; }
+  70%, 100% { transform: scale(1.28); opacity: 0; }
 }
-.chat__reset:hover { color: var(--gov-red, #8c1007); border-color: var(--gov-red-light, #a3122a); }
+.ai-fab__hint {
+  position: absolute; right: 76px; top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #9b2210, #6b0b02);
+  color: #fff4e4;
+  font-size: 12px; white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(90, 30, 10, .26);
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.ai-fab:hover .ai-fab__hint,
+.ai-fab:focus-visible .ai-fab__hint { opacity: 1; transform: translateY(-50%) translateX(0); }
 
-.chat__body {
-  height: 440px;
-  overflow-y: auto;
-  padding: 20px 18px;
-  background: #fbfaf7;
+/* ---------- 悬浮对话面板 ---------- */
+.ai-panel {
+  position: fixed;
+  right: 26px;
+  bottom: 102px;
+  width: 384px;
+  height: 600px;
+  max-height: calc(100vh - 132px);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  background: #fbfaf7;
+  border: 1px solid rgba(140, 16, 7, .14);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 26px 70px rgba(80, 20, 10, .3);
+  z-index: 2000;
+  transform-origin: bottom right;
 }
-.msg { display: flex; gap: 10px; max-width: 92%; }
+.ai-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  background:
+    radial-gradient(320px 120px at 0 0, rgba(255, 216, 155, .22), transparent 70%),
+    linear-gradient(135deg, #9b2210, #6b0b02);
+  color: #fff4e4;
+}
+.ai-panel__avatar {
+  flex: none;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, .78);
+  background: #fff;
+}
+.ai-panel__title { flex: 1; min-width: 0; }
+.ai-panel__title strong { display: block; font-size: 15px; color: #fff; letter-spacing: .5px; }
+.ai-panel__title em {
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(255, 244, 228, .72);
+}
+.ai-panel__status {
+  display: flex; align-items: center; gap: 5px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: rgba(255, 244, 228, .72);
+}
+.ai-panel__status .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #63d69a;
+  box-shadow: 0 0 0 3px rgba(99, 214, 154, .18);
+}
+.ai-panel__act {
+  flex: none;
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 8px;
+  background: rgba(255, 255, 255, .12);
+  color: #fff4e4; font-size: 13px;
+  cursor: pointer;
+  transition: background .18s;
+}
+.ai-panel__act:hover { background: rgba(255, 255, 255, .24); }
+
+/* ---------- 消息区 ---------- */
+.chat__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 14px;
+  background:
+    radial-gradient(rgba(160, 130, 90, .05) 1px, transparent 1px),
+    #fbfaf7;
+  background-size: 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.msg { display: flex; gap: 9px; max-width: 100%; }
 .msg--ai { align-self: flex-start; }
 .msg--user { align-self: flex-end; flex-direction: row-reverse; }
 .msg__avatar {
-  flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff;
+  flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; color: #fff;
 }
 .msg--ai .msg__avatar { background: linear-gradient(135deg, var(--gov-red-light, #a3122a), var(--gov-red-deep, #6b0b02)); }
 .msg--user .msg__avatar { background: #c9a064; }
 .msg__main { min-width: 0; }
 .msg__bubble {
-  padding: 11px 15px; border-radius: 12px; font-size: 14px; line-height: 1.75;
+  padding: 9px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.7;
   white-space: pre-line; word-break: break-word;
 }
 .msg--ai .msg__bubble { background: #fff; border: 1px solid var(--gov-line, #e3e0d8); border-top-left-radius: 3px; color: #2b2b2b; }
@@ -280,61 +516,108 @@ function addAll (msg) {
 .tdot:nth-child(3) { animation-delay: .4s; }
 @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
 
-.cards { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+/* ---------- 商品 / 产区卡片 ---------- */
+.cards { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .card {
-  display: flex; align-items: center; gap: 12px;
-  background: #fff; border: 1px solid var(--gov-line, #e3e0d8); border-radius: 10px; padding: 10px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  background: #fff; border: 1px solid var(--gov-line, #e3e0d8); border-radius: 10px; padding: 8px;
 }
-.card__img { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: #f3ede4; }
+.card:hover { transform: none; box-shadow: none; border-color: var(--gov-line, #e3e0d8); }
+.card__img { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 7px; overflow: hidden; background: #f3ede4; }
+.card__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .card__info { flex: 1; min-width: 0; }
-.card__info h6 { margin: 0 0 3px; font-size: 14px; }
-.card__meta { display: flex; align-items: baseline; gap: 10px; }
-.card__meta .price { color: var(--gov-red-light, #a3122a); font-weight: 700; font-size: 15px; }
-.card__meta .price em { font-style: normal; font-size: 11px; color: #8a8177; font-weight: 400; }
-.card__meta .region { font-size: 12px; color: #8a8177; }
-.card__why { font-size: 12px; color: #a3122a; opacity: .8; margin-top: 2px; }
+.card__info h6 { margin: 0 0 2px; font-size: 13px; line-height: 1.35; }
+.card__meta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.card__meta .price { color: var(--gov-red-light, #a3122a); font-weight: 700; font-size: 13.5px; }
+.card__meta .price em { font-style: normal; font-size: 10.5px; color: #8a8177; font-weight: 400; }
+.card__meta .region { font-size: 11px; color: #8a8177; }
+.card__why { font-size: 11px; color: #a3122a; opacity: .8; margin-top: 2px; }
 .card__add {
   flex: 0 0 auto; border: 1px solid var(--gov-red-light, #a3122a); color: var(--gov-red-light, #a3122a);
-  background: #fff; border-radius: 18px; padding: 5px 12px; font-size: 12px; cursor: pointer;
+  background: #fff; border-radius: 16px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; white-space: nowrap;
 }
 .card__add:hover { background: var(--gov-red-light, #a3122a); color: #fff; }
-.cards__foot { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; font-size: 13px; color: #6b5d4f; }
+.cards__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; font-size: 12px; color: #6b5d4f; }
 .cards__foot b { color: var(--gov-red-light, #a3122a); }
-.cards__foot button { border: none; background: var(--gov-red, #8c1007); color: #fff8ee; border-radius: 18px; padding: 6px 16px; font-size: 12px; cursor: pointer; }
+.cards__foot button { border: none; background: var(--gov-red, #8c1007); color: #fff8ee; border-radius: 16px; padding: 5px 12px; font-size: 11.5px; cursor: pointer; white-space: nowrap; }
 .cards__foot button:hover { background: var(--gov-red-deep, #6b0b02); }
 
-.regions { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.region-card { background: #fff; border: 1px solid var(--gov-line, #e3e0d8); border-left: 3px solid var(--gov-gold, #c9a064); border-radius: 8px; padding: 12px 14px; }
-.region-card__top { display: flex; align-items: baseline; gap: 10px; }
-.region-card__top strong { font-size: 15px; color: var(--gov-red-deep, #6b0b02); }
-.region-card__top span { font-size: 12px; color: #8a8177; }
-.region-card__metrics { display: flex; gap: 22px; margin: 8px 0 6px; }
-.region-card__metrics span { font-size: 12px; color: #8a8177; }
-.region-card__metrics b { font-size: 18px; color: var(--gov-red-light, #a3122a); margin-right: 4px; }
-.region-card__coop { font-size: 12px; color: #6b5d4f; }
+.regions { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.region-card { background: #fff; border: 1px solid var(--gov-line, #e3e0d8); border-left: 3px solid var(--gov-gold, #c9a064); border-radius: 8px; padding: 10px 12px; }
+.region-card__top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.region-card__top strong { font-size: 13.5px; color: var(--gov-red-deep, #6b0b02); }
+.region-card__top span { font-size: 11px; color: #8a8177; }
+.region-card__metrics { display: flex; gap: 18px; margin: 6px 0 4px; }
+.region-card__metrics span { font-size: 11px; color: #8a8177; }
+.region-card__metrics b { font-size: 16px; color: var(--gov-red-light, #a3122a); margin-right: 3px; }
+.region-card__coop { font-size: 11px; color: #6b5d4f; }
 
-.msg__sugs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.msg__sugs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .msg__sugs button {
   border: 1px solid var(--gov-gold, #c9a064); background: #fff; color: #6b5d4f;
-  font-size: 12px; padding: 6px 13px; border-radius: 18px; cursor: pointer;
+  font-size: 11.5px; padding: 5px 10px; border-radius: 16px; cursor: pointer;
 }
 .msg__sugs button:hover { background: #fdf3e3; color: var(--gov-red, #8c1007); }
 
-.chat__input { display: flex; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--gov-line, #e3e0d8); background: #fff; }
+/* ---------- 输入区 ---------- */
+.chat__input {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--gov-line, #e3e0d8);
+  background: #fff;
+}
 .chat__input input {
-  flex: 1; border: 1px solid var(--gov-line, #e3e0d8); border-radius: 22px;
-  padding: 11px 18px; font-size: 14px; outline: none; background: #fbfaf7;
+  flex: 1; min-width: 0;
+  height: 40px;
+  border: 1px solid var(--gov-line, #e3e0d8); border-radius: 20px;
+  padding: 0 14px; font-size: 13px; outline: none; background: #fbfaf7;
 }
 .chat__input input:focus { border-color: var(--gov-red-light, #a3122a); background: #fff; }
 .chat__input button {
+  flex: none;
+  height: 40px;
   border: none; background: var(--gov-red, #8c1007); color: #fff8ee;
-  border-radius: 22px; padding: 0 22px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  border-radius: 20px; padding: 0 14px; font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
 }
 .chat__input button:disabled { opacity: .5; cursor: not-allowed; }
 .chat__input button:not(:disabled):hover { background: var(--gov-red-deep, #6b0b02); }
 
+.ai-panel__note {
+  margin: 0;
+  padding: 0 12px 9px;
+  background: #fff;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: #a79c8e;
+  text-align: center;
+}
+
+/* ---------- 动效与响应式 ---------- */
+.ai-pop-enter-active,
+.ai-pop-leave-active { transition: opacity .2s ease, transform .2s ease; }
+.ai-pop-enter-from,
+.ai-pop-leave-to { opacity: 0; transform: translateY(16px) scale(.96); }
+
 @media (max-width: 576px) {
-  .chat__body { height: 400px; }
-  .msg { max-width: 100%; }
+  .ai-fab { right: 16px; bottom: 16px; width: 58px; height: 58px; }
+  .ai-fab__hint { display: none; }
+  .ai-panel {
+    left: 10px; right: 10px; bottom: 86px;
+    width: auto;
+    height: calc(100vh - 108px);
+    max-height: none;
+    border-radius: 14px;
+  }
+  .chat__body { padding: 14px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-fab__pulse { animation: none; }
+  .ai-pop-enter-active,
+  .ai-pop-leave-active { transition: none; }
 }
 </style>

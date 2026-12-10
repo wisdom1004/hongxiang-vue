@@ -28,7 +28,7 @@
 - 学校：西安汽车职业大学
 - 学院：人工智能学院
 - 代码仓库地址：https://github.com/wisdom1004/hongxiang-vue
-- 项目部署公网地址：https://hongxiang.pages.dev/
+- 项目部署公网地址：https://hxzt.pages.dev/
 
 ## 项目简介
 
@@ -152,7 +152,7 @@ npm install
 
 # 3. 启动开发服务器
 npm run serve
-# 打开浏览器访问 http://localhost:8080
+# 打开浏览器访问 公网地址 https://hxzt.pages.dev/
 ```
 
 ### 生产构建

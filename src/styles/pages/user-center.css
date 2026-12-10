@@ -22,9 +22,11 @@ body { background: var(--hf-cream); }
 /* -------------------- 个人名片 -------------------- */
 .uc-hero {
   display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
-  background: linear-gradient(120deg, var(--hf-red), var(--hf-red-deep));
-  border-radius: 6px; padding: 24px 26px; color: #fff6e8;
-  box-shadow: var(--hf-shadow); position: relative; overflow: hidden;
+  background:
+    radial-gradient(420px 180px at 92% 0%, rgba(201, 160, 100, .22), transparent 62%),
+    linear-gradient(120deg, var(--hf-red), var(--hf-red-deep));
+  border-radius: 10px; padding: 26px 28px; color: #fff6e8;
+  box-shadow: 0 14px 32px rgba(90, 54, 30, .14); position: relative; overflow: hidden;
 }
 .uc-hero::after {
   content: ""; position: absolute; right: -40px; top: -60px; width: 220px; height: 220px;
@@ -46,8 +48,9 @@ body { background: var(--hf-cream); }
 /* -------------------- 数据概览 -------------------- */
 .uc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 0; }
 .uc-stat {
-  background: var(--hf-paper); border: 1px solid var(--hf-line); border-radius: 4px;
-  padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; position: relative;
+  background: var(--hf-paper); border: 1px solid var(--hf-line); border-radius: 8px;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; position: relative;
+  box-shadow: 0 8px 20px rgba(90, 54, 30, .05);
 }
 .uc-stat i { position: absolute; right: 14px; top: 14px; font-size: 15px; color: var(--hf-gold); opacity: .75; }
 .uc-stat b {
@@ -58,8 +61,9 @@ body { background: var(--hf-cream); }
 
 /* -------------------- 通用卡片 -------------------- */
 .uc-card {
-  background: var(--hf-paper); border: 1px solid var(--hf-line); border-radius: 6px;
-  padding: 20px 22px; margin-top: 14px;
+  background: var(--hf-paper); border: 1px solid var(--hf-line); border-radius: 8px;
+  padding: 22px 24px; margin-top: 16px;
+  box-shadow: 0 10px 26px rgba(90, 54, 30, .06);
 }
 .uc-card__head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -78,7 +82,7 @@ body { background: var(--hf-cream); }
 
 /* -------------------- 订单卡 -------------------- */
 .uc-orders { display: flex; flex-direction: column; gap: 10px; }
-.uc-order { border: 1px solid var(--hf-line); border-radius: 4px; overflow: hidden; background: #fffdfa; }
+.uc-order { border: 1px solid var(--hf-line); border-radius: 6px; overflow: hidden; background: #fffdfa; }
 .uc-order__top {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 9px 14px; background: #faf5ec; border-bottom: 1px solid var(--hf-line);

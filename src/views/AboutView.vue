@@ -49,6 +49,33 @@
           <p>项目参赛队：破界者</p>
           <p>学院：人工智能学院 · 西安汽车职业大学</p>
           <p>团队聚焦 Web 前端、AI 应用开发与数据可视化方向，走访帮扶产区梳理真实业务链路，完成平台的产品设计、前后端开发与交互打磨。</p>
+
+          <div class="team-list">
+            <div class="team-member">
+              <img class="team-avatar" src="/images/team/zhaoqi.jpg" alt="赵旗证件照" />
+              <div class="team-body">
+                <h5 class="team-name">赵旗</h5>
+                <div class="team-meta">男 · 汉族 · 中共预备党员 · 计算机应用工程专业在读</div>
+                <p class="team-bio">掌握 UI 界面设计与 Web 前端开发，具备需求调研、系统开发实践经验；参与传智杯、全国大学生嵌入式芯片与系统设计竞赛等多项科创赛事，拥有丰富的项目开发与竞赛实战经历，熟悉原型系统开发全流程。</p>
+              </div>
+            </div>
+            <div class="team-member">
+              <img class="team-avatar" src="/images/team/zhangchao.jpg" alt="张超证件照" />
+              <div class="team-body">
+                <h5 class="team-name">张超</h5>
+                <div class="team-meta">男 · 汉族 · 共青团员 · 计算机应用工程专业在读</div>
+                <p class="team-bio">掌握后端开发、数据库与接口开发，拥有科创项目实践经验，具备系统部署与问题排查能力。负责后端代码、数据库及接口开发，完成前后端对接，保障平台业务正常运行。</p>
+              </div>
+            </div>
+            <div class="team-member">
+              <img class="team-avatar" src="/images/team/zhangjiarong.jpg" alt="张佳蓉证件照" />
+              <div class="team-body">
+                <h5 class="team-name">张佳蓉</h5>
+                <div class="team-meta">女 · 汉族 · 共青团员 · 计算机应用工程专业在读</div>
+                <p class="team-bio">深耕嵌入式、软件开发相关方向，专业基础扎实，科创实践经验丰富。曾斩获嵌入式芯片与系统设计竞赛全国二等奖，具备方案构思、代码调试、项目测试、申报材料撰写等完整竞赛实战能力。</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,82 +1,159 @@
 /* ==========================================================================
  * 软件名称：红乡智推——红色乡村助农 AI 智能推介平台
- * 版本号：V1.0
+ * 版本号：V2.0（助农版）
  * 文件名称：assets/css/pages/cart.css
- * 模块说明：购物车结算页面私有样式（CSS变量与公共组件见各页面基础样式区）
+ * 模块说明：购物车结算页面私有样式（导航、页脚、栏目标题统一由 theme.css 提供，
+ *           本文件只负责购物车面板、空状态、表格与结算条）
  * 版权所有 (C) 2026 红乡智推项目组 · 西安汽车职业大学
- * 开发日期：2026年10月
  * ========================================================================== */
-    :root{
-      --main-red:#7a1006;
-      --light-red:#c0392b;
-      --deep-red:#5c0a04;
-      --warm-yellow:#fff8ee;
-      --earth-brown:#8a5a2b;
-      --dark-brown:#4a2f1c;
-      --text-gray:#555;
-      --muted-gray:#8a847c;
-    }
-    *{box-sizing:border-box;}
-    body{
-      background:
-        radial-gradient(circle at 10% 0%, rgba(192,57,43,.06), transparent 28%),
-        radial-gradient(circle at 90% 20%, rgba(138,90,43,.08), transparent 30%),
-        #fbf8f2;
-      font-family:"Microsoft Yahei","PingFang SC","Helvetica Neue",Arial,sans-serif;
-      color:#333;
-    }
-    .navbar{
-      background:linear-gradient(180deg,#7a1006 0%,#5c0a04 100%)!important;
-      box-shadow:0 4px 18px rgba(92,10,4,.35);
-      border-bottom:2px solid #c9a064;
-    }
-    .navbar-brand{
-      font-weight:800;
-      letter-spacing:1px;
-      font-size:20px;
-    }
-    .navbar-brand i{color:#ffd89b;}
-    .nav-link{
-      font-size:14px;
-      padding:8px 14px!important;
-      border-radius:6px;
-      transition:.3s;
-    }
-    .nav-link:hover{background:rgba(255,255,255,.12);transform:translateY(-1px);}
-    .nav-link.active{background:rgba(255,216,155,.18);color:#ffd89b!important;}
-    .breadcrumb-wrap{background:#fff;border-bottom:1px solid #eee;padding:12px 0;}
-    .breadcrumb{margin-bottom:0;}
-    .breadcrumb-item a{color:var(--main-red);text-decoration:none;}
-    .section-title{
-      border-left:6px solid var(--main-red);
-      padding-left:14px;
-      color:var(--dark-brown);
-      margin:50px 0 24px;
-      font-weight:800;
-      font-size:26px;
-      position:relative;
-    }
-    .section-title::after{
-      content:"";position:absolute;left:14px;bottom:-8px;width:60px;height:3px;
-      background:linear-gradient(90deg,#c9a064,transparent);
-    }
-    .section-sub{color:var(--muted-gray);margin-top:6px;font-size:14px;}
-    .btn-card{
-      background:linear-gradient(180deg,#c0392b,#7a1006);color:#fff;border:none;
-      border-radius:10px;padding:8px 14px;font-weight:700;transition:.3s;
-    }
-    .btn-card:hover{background:linear-gradient(180deg,#d64535,#8b1408);color:#fff;}
-    .footer{
-      background:linear-gradient(180deg,#4a2f1c,#3a2416);
-      color:#fff;padding:40px 0 30px;margin-top:60px;border-top:3px solid #c9a064;
-    }
-    .footer h5{color:#ffd89b;font-weight:800;}
-    .footer p{color:#e8d9b8;}
-    html{scroll-behavior:smooth;}
-    .cart-bottom-bar{
-      background:#fff;
-      border:1px solid #eee;
-      padding:16px;
-      border-radius:12px;
-    }
-  
+
+body {
+  background:
+    radial-gradient(circle at 10% 0%, rgba(192, 57, 43, .06), transparent 28%),
+    radial-gradient(circle at 90% 20%, rgba(138, 90, 43, .08), transparent 30%),
+    #fbf8f2;
+}
+
+/* -------------------- 购物车面板 -------------------- */
+.container > .bg-white {
+  border: 1px solid var(--hf-line) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 30px rgba(90, 54, 30, .07) !important;
+  padding: 26px 28px !important;
+}
+
+/* -------------------- 空状态 -------------------- */
+.container > .bg-white .text-center.py-5 {
+  padding: 76px 20px !important;
+  color: #8a8177 !important;
+  font-size: 14px;
+  letter-spacing: .5px;
+}
+.container > .bg-white .text-center.py-5::before {
+  content: "\f242";
+  display: block;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #faf5ec;
+  border: 1px dashed #e5d8c3;
+  color: #c0ae90;
+  font-family: "bootstrap-icons";
+  font-size: 32px;
+  line-height: 76px;
+  text-align: center;
+}
+.container > .bg-white .text-center.py-5 a {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 6px;
+  margin: 18px auto 0;
+  padding: 9px 24px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #9b2210, var(--hf-red-deep));
+  color: #fff8ee !important;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(122, 16, 6, .2);
+  transition: all .2s ease;
+}
+.container > .bg-white .text-center.py-5 a:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(122, 16, 6, .28);
+}
+
+/* -------------------- 购物车表格 -------------------- */
+.container > .bg-white .table {
+  margin-bottom: 0;
+  border-color: #efe6d8;
+}
+.container > .bg-white .table thead th {
+  background: #faf4ea;
+  color: #75695c;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  white-space: nowrap;
+  padding: 12px 14px;
+  border-color: #efe6d8;
+}
+.container > .bg-white .table tbody td {
+  padding: 13px 14px;
+  font-size: 13.5px;
+  color: var(--hf-ink);
+  border-color: #f1e9dd;
+  vertical-align: middle;
+}
+.container > .bg-white .table tbody tr:hover { background: #fffdf7; }
+.container > .bg-white .table .btn-outline-secondary {
+  border-color: #e3d8c7;
+  background: #fff;
+  color: #6b5f52;
+  border-radius: 4px;
+  min-width: 30px;
+}
+.container > .bg-white .table .btn-outline-secondary:hover {
+  background: #faf4ea;
+  border-color: var(--hf-gold);
+  color: var(--hf-red);
+}
+.container > .bg-white .table .btn-danger {
+  background: transparent;
+  border-color: #f0d8d3;
+  color: #b3402f;
+  border-radius: 4px;
+}
+.container > .bg-white .table .btn-danger:hover {
+  background: #c0392b;
+  border-color: #c0392b;
+  color: #fff;
+}
+.container > .bg-white .form-check-input:checked {
+  background-color: var(--hf-red);
+  border-color: var(--hf-red);
+}
+
+/* -------------------- 结算条 -------------------- */
+.cart-bottom-bar {
+  margin-top: 22px;
+  padding: 16px 18px;
+  background: #fffdf8;
+  border: 1px solid #efe4d3;
+  border-radius: 8px;
+}
+.cart-bottom-bar .form-check-label {
+  font-size: 13.5px;
+  color: #6f6255;
+}
+.cart-bottom-bar .form-check-input:checked {
+  background-color: var(--hf-red);
+  border-color: var(--hf-red);
+}
+.btn-card {
+  min-width: 104px;
+  padding: 10px 26px;
+  border: 1px solid #86160a;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #9b2210, var(--hf-red-deep));
+  color: #fff8ee;
+  font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: 0 8px 18px rgba(122, 16, 6, .2);
+  transition: all .2s ease;
+}
+.btn-card:hover {
+  background: linear-gradient(180deg, #ab2a15, #6b0d05);
+  border-color: #6b0d05;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(122, 16, 6, .28);
+}
+
+/* -------------------- 响应式 -------------------- */
+@media (max-width: 575.98px) {
+  .container > .bg-white { padding: 16px !important; }
+  .container > .bg-white .text-center.py-5 { padding: 56px 12px !important; }
+  .cart-bottom-bar { padding: 14px; }
+}

@@ -25,8 +25,11 @@
 html { scroll-behavior: smooth; }
 body {
   -webkit-font-smoothing: antialiased;
+  background-color: #fbf8f2;
   color: var(--gov-ink);
   font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.7;
 }
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   font-family: "SimHei", "Microsoft YaHei", "PingFang SC", sans-serif;
@@ -36,7 +39,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 
 /* ---------- 顶部信息条（高校官网样式） ---------- */
 .gov-topbar {
-  background: var(--gov-red-deep);
+  background: linear-gradient(90deg, #5e0902 0%, var(--gov-red-deep) 40%, #5e0902 100%);
   color: #f0dcb4;
   font-size: 13px;
   padding: 7px 0;
@@ -95,20 +98,46 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 /* ---------- 栏目标题（左竖条 · 高校官网样式） ---------- */
 .section-title {
   position: relative;
-  padding-left: 14px;
-  font-size: 20px;
+  padding-left: 15px;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--gov-ink);
   letter-spacing: 1px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 .section-title::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 4px;
-  bottom: 4px;
+  top: 5px;
+  bottom: 5px;
   width: 6px;
-  background: linear-gradient(180deg, var(--gov-red-light), var(--gov-red));
+  background: linear-gradient(180deg, var(--gov-red-light), var(--gov-red) 65%, var(--gov-gold));
   border-radius: 2px;
+}
+.section-title::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  bottom: -9px;
+  width: 58px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gov-gold), transparent);
+  border-radius: 2px;
+}
+.section-sub {
+  margin-top: 8px;
+  color: #8a8177;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: .3px;
+  line-height: 1.6;
+}
+/* 页面主标题统一下方留白（页面容器内的 section-title） */
+.container > .section-title { margin: 42px 0 28px; }
+@media (max-width: 575.98px) {
+  .section-title { font-size: 22px; }
+  .container > .section-title { margin: 28px 0 22px; }
 }
 
 /* ---------- 卡片（方正细边框 · 悬停红描边） ---------- */
@@ -205,12 +234,27 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 
 /* ---------- 页脚（高校官网深红页脚） ---------- */
 .footer {
-  background: var(--gov-red-deep);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(760px 220px at 88% 0%, rgba(201, 160, 100, 0.16), transparent 62%),
+    linear-gradient(180deg, #6b0b02 0%, #4e0702 100%);
   color: #f0dcb4;
   border-top: 4px solid var(--gov-gold);
-  padding: 36px 0 0;
+  padding: 42px 0 0;
   margin-top: 0;
 }
+.footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 216, 155, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 82%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 82%);
+}
+.footer .container { position: relative; z-index: 1; }
 .footer h5, .footer h6 {
   color: #fff;
   font-size: 16px;

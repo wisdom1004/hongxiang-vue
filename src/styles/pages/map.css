@@ -70,7 +70,7 @@
 
 /* -------------------- 路线表单 -------------------- */
 .route-form {
-  background: #fff; border: 1px solid var(--hf-line); border-radius: 6px; padding: 18px;
+  background: #fff; border: 1px solid var(--hf-line); border-radius: 8px; padding: 20px;
   box-shadow: var(--hf-shadow); margin-top: 18px;
 }
 .route-form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -88,11 +88,20 @@
 
 /* -------------------- 路线结果 -------------------- */
 .route-result {
-  background: #fffdf8; border: 1px solid var(--hf-line); border-radius: 6px;
-  box-shadow: var(--hf-shadow); padding: 18px; min-height: 340px;
+  background: #fffdf8; border: 1px solid var(--hf-line); border-radius: 8px;
+  box-shadow: var(--hf-shadow); padding: 20px; min-height: 340px;
 }
-.route-placeholder { text-align: center; padding: 60px 24px; color: #9a938b; }
-.route-placeholder i { font-size: 42px; color: #dfd3be; display: block; margin-bottom: 12px; }
+.route-placeholder {
+  text-align: center; padding: 64px 24px; color: #9a938b;
+  background-image: radial-gradient(rgba(160, 130, 90, .08) 1px, transparent 1px);
+  background-size: 18px 18px; border-radius: 6px;
+}
+.route-placeholder i {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 62px; height: 62px; border-radius: 50%; margin-bottom: 14px;
+  background: #faf5ec; border: 1px dashed #e5d8c3;
+  font-size: 26px; color: #c0ae90;
+}
 .route-placeholder p { font-size: 13.5px; line-height: 1.9; margin: 0; }
 
 .route-summary {
@@ -130,14 +139,14 @@
 
 /* -------------------- 滞销上报 -------------------- */
 .demand-form {
-  background: #fff; border: 1px solid var(--hf-line); border-radius: 6px; padding: 18px;
+  background: #fff; border: 1px solid var(--hf-line); border-radius: 8px; padding: 20px;
   box-shadow: var(--hf-shadow); margin-top: 18px;
 }
 .demand-form .hf-field { margin-bottom: 0; }
 .demand-form__tip { display: block; font-size: 11.5px; color: #a49b92; margin-top: 8px; line-height: 1.7; }
 
 .demand-board {
-  background: #fff; border: 1px solid var(--hf-line); border-radius: 6px;
+  background: #fff; border: 1px solid var(--hf-line); border-radius: 8px;
   box-shadow: var(--hf-shadow); overflow: hidden; height: 100%; display: flex; flex-direction: column;
 }
 .demand-board__head {

@@ -5,7 +5,7 @@
         <div class="row g-4 align-items-center">
           <div class="col-lg-6">
             <div class="hf-eyebrow">一物一码</div>
-            <h2 class="hf-title">这箱苹果，<span class="accent">从哪块地来</span></h2>
+            <h2 class="hf-title">这箱农产品，<span class="accent">从哪块地来</span></h2>
             <p class="hf-sub">
               输入包装上的溯源码，可查看种植、管护、采摘、分选、质检、发货六个节点的责任人与时间。没有溯源码的农产，平台不予上架。
             </p>

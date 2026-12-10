@@ -7,28 +7,49 @@
  * 版权所有 (C) 2026 红乡智推项目组 · 西安汽车职业大学
  * ========================================================================== */
 
-body { background: var(--hf-cream); }
+body {
+  background:
+    radial-gradient(circle at 10% 0%, rgba(192, 57, 43, .05), transparent 28%),
+    radial-gradient(circle at 92% 18%, rgba(138, 90, 43, .07), transparent 30%),
+    #fbf8f2;
+}
 
 /* -------------------- 数据看板 -------------------- */
 .admin-stats {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
-  margin-bottom: 16px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+  margin-bottom: 18px;
 }
-.admin-stats .admin-card { padding: 16px 14px; }
-.admin-stats i { color: var(--hf-gold); opacity: .8; font-size: 22px !important; }
+.admin-stats .admin-card {
+  padding: 18px 16px;
+  text-align: center;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.admin-stats .admin-card:hover {
+  transform: translateY(-3px);
+  border-color: #e2d2b6;
+  box-shadow: 0 14px 30px rgba(90, 54, 30, .10);
+}
+.admin-stats i {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: 10px;
+  background: #faf3e7; border: 1px solid #f0e2c8;
+  color: var(--hf-gold-deep) !important; opacity: 1;
+  font-size: 19px !important;
+}
 .admin-stats h4 {
   font-size: 12px; color: var(--hf-gray); font-weight: 600;
-  margin: 8px 0 6px; letter-spacing: .5px;
+  margin: 10px 0 6px; letter-spacing: .5px;
 }
 .admin-stats p {
-  font-size: 23px; font-weight: 800; color: var(--hf-red); margin: 0;
+  font-size: 24px; font-weight: 800; color: var(--hf-red); margin: 0;
   font-family: "DIN Alternate", "Bahnschrift", sans-serif; line-height: 1.2;
+  letter-spacing: .5px;
 }
 
 /* -------------------- 卡片 -------------------- */
 .admin-card {
-  background: var(--hf-paper); border: 1px solid var(--hf-line); border-radius: 6px;
-  padding: 20px 22px; margin-bottom: 16px; box-shadow: var(--hf-shadow);
+  background: var(--hf-paper); border: 1px solid var(--hf-line); border-radius: 8px;
+  padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 10px 26px rgba(90, 54, 30, .06);
 }
 .admin-card__head {
   display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
@@ -36,7 +57,7 @@ body { background: var(--hf-cream); }
   border-bottom: 1px solid var(--hf-line);
 }
 .admin-card__head h4 {
-  font-size: 15.5px; font-weight: 800; color: var(--hf-ink); margin: 0; letter-spacing: .3px;
+  font-size: 16px; font-weight: 800; color: var(--hf-ink); margin: 0; letter-spacing: .3px;
 }
 .admin-card__head h4 i { color: var(--hf-gold-deep); }
 .admin-hint { font-size: 11.5px; color: #9c9384; }
@@ -44,28 +65,31 @@ body { background: var(--hf-cream); }
 /* -------------------- 表格 -------------------- */
 .admin-card .table { margin-bottom: 0; font-size: 13px; }
 .admin-card .table thead th {
-  background: #faf5ec; color: var(--hf-gray); font-weight: 700; font-size: 12px;
-  border-bottom: 1px solid var(--hf-line); white-space: nowrap; padding: 10px 12px;
+  background: #faf4ea; color: #75695c; font-weight: 700; font-size: 12px;
+  border-bottom: 1px solid #ecdfcb; white-space: nowrap; padding: 11px 12px;
+  letter-spacing: .4px;
 }
 .admin-card .table tbody td {
-  vertical-align: middle; padding: 11px 12px; color: var(--hf-ink);
+  vertical-align: middle; padding: 12px; color: var(--hf-ink);
   border-color: #f2ece1;
 }
+.admin-card .table tbody tr { transition: background .15s ease; }
 .admin-card .table tbody tr:hover { background: #fffdf7; }
+.admin-card .hf-empty { padding: 40px 16px; }
 .admin-no { font-family: "DIN Alternate", monospace; font-size: 12px; color: var(--hf-gray); }
 
 /* -------------------- 状态与标记 -------------------- */
 .admin-flag {
-  display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 7px;
-  border-radius: 2px; vertical-align: middle; margin-left: 4px;
+  display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px;
+  border-radius: 3px; vertical-align: middle; margin-left: 6px;
 }
 .admin-flag--urgent { background: #fdecea; color: #b3261e; }
 .admin-flag--presale { background: #eef4fb; color: #1d5f9e; }
 .admin-flag--adopt { background: var(--hf-green-light); color: var(--hf-green); }
 
 .admin-status {
-  display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px;
-  border-radius: 2px; background: var(--hf-green-light); color: var(--hf-green);
+  display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 9px;
+  border-radius: 3px; background: var(--hf-green-light); color: var(--hf-green);
 }
 .admin-index {
   font-family: "DIN Alternate", monospace; font-weight: 800; color: var(--hf-gold-deep);
