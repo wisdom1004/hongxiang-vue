@@ -1,0 +1,59 @@
+name: CI/CD · Build & Deploy
+
+# 触发条件：push 到 main/master，或在 Actions 页面手动触发
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+# 同一时间只跑一条发布流水线，避免新 push 中断正在执行的服务器同步
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 2. 安装 Node 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 3. 安装依赖
+        run: npm ci
+
+      - name: 4. 生产构建
+        run: npm run build
+
+      - name: 5. 配置 SSH 免密登录
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
+
+      - name: 6. 增量同步 dist 到服务器
+        env:
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+        run: |
+          rsync -az --delete -e "ssh -o StrictHostKeyChecking=yes" \
+            dist/ "$SERVER_USER@$SERVER_HOST:/var/www/hongxiang/"
+
+      - name: 7. 健康检查
+        env:
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+        run: |
+          code=$(ssh "$SERVER_USER@$SERVER_HOST" \
+            "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/")
+          echo "nginx 返回状态码: $code"
+          [ "$code" = "200" ]
