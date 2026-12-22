@@ -1,0 +1,263 @@
+/* ==========================================================================
+ * 软件名称：红乡智推——红色乡村助农 AI 智能推介平台
+ * 版本号：V2.0（助农版）
+ * 文件名称：assets/css/pages/about.css
+ * 模块说明：平台概况页面私有样式（导航、页脚、栏目标题统一由 theme.css 提供）
+ * 版权所有 (C) 2026 红乡智推项目组 · 西安汽车职业大学
+ * ========================================================================== */
+
+body {
+  background:
+    radial-gradient(circle at 10% 0%, rgba(192, 57, 43, .05), transparent 28%),
+    radial-gradient(circle at 92% 18%, rgba(138, 90, 43, .07), transparent 30%),
+    #fbf8f2;
+}
+
+/* -------------------- 内容卡片 -------------------- */
+.about-card {
+  background: #fff;
+  border: 1px solid #f0e8da;
+  border-radius: 10px;
+  padding: 28px 30px;
+  box-shadow: 0 12px 30px rgba(74, 47, 28, .07);
+  height: 100%;
+}
+.about-card h4 {
+  display: flex;
+  align-items: center;
+  color: var(--deep-red);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed #efe3cf;
+}
+.about-card h4 i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-right: 10px !important;
+  border-radius: 7px;
+  background: #fcefec;
+  font-size: 15px;
+}
+.about-card p {
+  font-size: 14px;
+  line-height: 1.95;
+  color: #5d544b;
+  margin-bottom: 12px;
+}
+.about-card p:last-child { margin-bottom: 0; }
+.about-card ul { margin: 0; padding-left: 0; list-style: none; }
+.about-card ul li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: #5d544b;
+}
+.about-card ul li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 11px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--light-red), #c9a064);
+}
+
+/* -------------------- 技术条目 -------------------- */
+.tech-item {
+  background: #fffdf8;
+  border: 1px solid #f1e6d2;
+  border-left: 3px solid #e0c79c;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #5d544b;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.tech-item:hover {
+  background: #fffaf0;
+  border-left-color: var(--light-red);
+  transform: translateX(2px);
+}
+.tech-item:last-child { margin-bottom: 0; }
+.tech-item code {
+  color: #7a1006;
+  background: #fff;
+  border: 1px solid #f0e2c8;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* -------------------- 技术架构分层 -------------------- */
+.arch-flow { display: flex; flex-direction: column; gap: 8px; }
+.arch-layer {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: #fffdf8;
+  border: 1px solid #f1e6d2;
+  border-left: 4px solid var(--light-red);
+  border-radius: 6px;
+  padding: 14px 18px;
+  transition: box-shadow .2s, border-color .2s;
+}
+.arch-layer:hover { box-shadow: 0 8px 20px rgba(90, 54, 30, .08); border-color: #eadcc2; }
+.arch-layer__tag {
+  flex: 0 0 96px;
+  font-weight: 800;
+  color: var(--deep-red);
+  font-size: 13px;
+  letter-spacing: .5px;
+  padding-top: 1px;
+}
+.arch-layer__body {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #4a2f1c;
+}
+.arch-layer__body code {
+  color: #7a1006;
+  background: #fff;
+  border: 1px solid #f0e2c8;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.arch-arrow { text-align: center; color: #b9a583; font-size: 12px; line-height: 1; }
+
+/* -------------------- 接口清单 -------------------- */
+.api-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.api-table th {
+  background: #faf4ea;
+  color: var(--deep-red);
+  font-weight: 700;
+  padding: 10px 12px;
+  border-bottom: 2px solid #ecdcc1;
+  text-align: left;
+  white-space: nowrap;
+}
+.api-table td {
+  padding: 10px 12px;
+  border-bottom: 1px dashed #eee5d5;
+  vertical-align: top;
+  line-height: 1.75;
+  color: #5d544b;
+}
+.api-table tbody tr:hover { background: #fffdf7; }
+.api-table code {
+  color: #7a1006;
+  background: #fdf6ec;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* -------------------- 演示步骤 -------------------- */
+.demo-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #5d544b;
+}
+.demo-step b {
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a3121a, #7a1006);
+  color: #ffd89b;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(122, 16, 6, .25);
+}
+.demo-step:last-child { margin-bottom: 0; }
+
+/* -------------------- 团队成员 -------------------- */
+.team-list { margin-top: 20px; }
+/* 团队卡底部：部署与 CI/CD 说明 */
+.team-devops {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed #efe3cf;
+  font-size: 13px;
+  line-height: 1.85;
+  color: #8a7a6a;
+}
+.team-devops i {
+  flex: none;
+  margin-top: 3px;
+  color: var(--deep-red);
+}
+.team-member {
+  display: flex;
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px dashed #efe3cf;
+}
+.team-member:first-child { border-top: 0; padding-top: 6px; }
+.team-member:last-child { padding-bottom: 2px; }
+.team-avatar {
+  flex: 0 0 96px;
+  width: 96px;
+  height: 126px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 4px;
+  border: 1px solid #eadcc2;
+  background: #faf5ec;
+  box-shadow: 0 6px 14px rgba(90, 54, 30, .1);
+}
+.team-body { flex: 1; min-width: 0; }
+.team-name {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--deep-red);
+  margin: 0 0 6px;
+  letter-spacing: .5px;
+}
+.team-meta {
+  font-size: 12.5px;
+  color: #8a8177;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+.team-bio {
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #5d544b;
+  margin: 0;
+}
+
+/* -------------------- 响应式 -------------------- */
+@media (max-width: 576px) {
+  .about-card { padding: 20px 18px; }
+  .arch-layer { flex-direction: column; gap: 4px; }
+  .arch-layer__tag { flex: none; }
+  .api-table { font-size: 12px; }
+  .team-member { flex-direction: column; gap: 10px; }
+  .team-avatar { width: 104px; height: 136px; flex: none; }
+}
